@@ -1,12 +1,12 @@
 # AvisosCampus
 
-Aplicación Android desarrollada en Kotlin utilizando Jetpack Compose, Material 3 y la arquitectura MVVM + Repository. AvisosCampus permite mostrar notificaciones locales, programar recordatorios con cuenta regresiva, escuchar eventos del sistema (como el modo avión) y mantener un historial persistente.
+Aplicación Android profesional desarrollada en Kotlin utilizando Jetpack Compose, Material 3 y la arquitectura MVVM + Repository. AvisosCampus permite mostrar notificaciones locales con canales diferenciados (Avisos y Urgentes), programar recordatorios con cuenta regresiva y indicador circular animado, escuchar eventos del sistema (modo avión y conexión/desconexión del cargador), y mantener un historial persistente con Preferences DataStore.
 
 ## Tecnologías utilizadas
-- **Kotlin** y Corrutinas
-- **Jetpack Compose** y Material 3 (sin vistas XML)
-- **Architecture Components**: ViewModel, StateFlow, SharedFlow
-- **Notificaciones**: NotificationCompat, NotificationChannel, PendingIntent
+- **Kotlin** y Corrutinas (ViewModel / viewModelScope)
+- **Jetpack Compose** y Material 3 con identidad visual corporativa azul
+- **Preferences DataStore** para persistencia local del historial
+- **Notificaciones Avanzadas**: NotificationCompat, BigTextStyle, canales con IMPORTANCE_DEFAULT e IMPORTANCE_HIGH
 
 ## Estructura de paquetes
 ```text
@@ -16,11 +16,13 @@ com.tecsup.avisoscampus/
 ├── model/
 │   └── Modelos.kt
 ├── data/
-│   └── AvisosRepository.kt
+│   ├── AvisosRepository.kt
+│   └── AvisosRepositoryDataStore.kt
 ├── notificacion/
 │   └── Notificador.kt
 ├── receiver/
-│   └── ModoAvionReceiver.kt
+│   ├── ModoAvionReceiver.kt
+│   └── CargadorReceiver.kt
 ├── viewmodel/
 │   ├── AvisosViewModel.kt
 │   └── AvisosViewModelFactory.kt
@@ -38,7 +40,7 @@ View (PantallaAvisos)
 ViewModel (AvisosViewModel) ──(StateFlow / SharedFlow)──► View / Notificador
   │
   ▼
-AvisosRepository (interface) ──► AvisosRepositoryMemoria
+AvisosRepository (interface) ──► AvisosRepositoryDataStore (Preferences DataStore)
 ```
 
 ## Capturas reales
