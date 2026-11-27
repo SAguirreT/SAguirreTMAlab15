@@ -10,8 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.tecsup.avisoscampus.model.PermisoUi
 import com.tecsup.avisoscampus.notificacion.Notificador
+import com.tecsup.avisoscampus.receiver.CargadorReceiver
 import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 
@@ -47,7 +50,8 @@ fun PantallaAvisos(vm: AvisosViewModel) {
     val contexto = LocalContext.current
     val permiso by vm.permiso.collectAsState()
     val faltan by vm.faltan.collectAsState()
-    val escuchando by vm.escuchandoAvion.collectAsState()
+    val escuchandoAvion by vm.escuchandoAvion.collectAsState()
+    val escuchandoCargador by vm.escuchandoCargador.collectAsState()
     val avisos by vm.avisos.collectAsState()
     val mensaje by vm.mensaje.collectAsState()
 
@@ -69,8 +73,8 @@ fun PantallaAvisos(vm: AvisosViewModel) {
         }
     }
 
-    DisposableEffect(escuchando) {
-        if (escuchando) {
+    DisposableEffect(escuchandoAvion) {
+        if (escuchandoAvion) {
             val receptor = ModoAvionReceiver { activo ->
                 vm.alCambiarModoAvion(activo)
             }
@@ -88,10 +92,33 @@ fun PantallaAvisos(vm: AvisosViewModel) {
         }
     }
 
+    DisposableEffect(escuchandoCargador) {
+        if (escuchandoCargador) {
+            val receptor = CargadorReceiver { conectado ->
+                vm.alCambiarCargador(conectado)
+            }
+            val filtro = IntentFilter().apply {
+                addAction(Intent.ACTION_POWER_CONNECTED)
+                addAction(Intent.ACTION_POWER_DISCONNECTED)
+            }
+            ContextCompat.registerReceiver(
+                contexto,
+                receptor,
+                filtro,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            onDispose {
+                contexto.unregisterReceiver(receptor)
+            }
+        } else {
+            onDispose { }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("AvisosCampus") },
+                title = { Text("AvisosCampus", color = MaterialTheme.colorScheme.onPrimary) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -104,12 +131,13 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(16.dp)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Mensaje de error / aviso sin permiso
             if (mensaje != null) {
                 Card(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -130,9 +158,9 @@ fun PantallaAvisos(vm: AvisosViewModel) {
             }
 
             // Tarjeta 1: Permiso
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Permiso de notificaciones", style = MaterialTheme.typography.titleMedium)
+                    Text("Permiso de notificaciones", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     val textoEstado = when (permiso) {
                         is PermisoUi.SinPedir -> "Estado: Sin pedir"
                         is PermisoUi.Concedido -> "Estado: Permitido"
@@ -154,9 +182,9 @@ fun PantallaAvisos(vm: AvisosViewModel) {
             }
 
             // Tarjeta 2: Avisos
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Avisos", style = MaterialTheme.typography.titleMedium)
+                    Text("Avisos", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     Button(
                         onClick = { vm.avisarAhora() },
                         modifier = Modifier.padding(top = 8.dp)
@@ -167,9 +195,9 @@ fun PantallaAvisos(vm: AvisosViewModel) {
             }
 
             // Tarjeta 3: Recordatorio
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Recordatorio", style = MaterialTheme.typography.titleMedium)
+                    Text("Recordatorio", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -197,10 +225,11 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                 }
             }
 
-            // Tarjeta 4: Receptor
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            // Tarjeta 4: Receptores de anuncios
+            Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Receptor de anuncios", style = MaterialTheme.typography.titleMedium)
+                    Text("Receptor de anuncios", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -208,8 +237,22 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                     ) {
                         Text("Escuchar el modo avión")
                         Switch(
-                            checked = escuchando,
+                            checked = escuchandoAvion,
                             onCheckedChange = { vm.cambiarEscucha(it) }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Escuchar conexión del cargador")
+                        Switch(
+                            checked = escuchandoCargador,
+                            onCheckedChange = { vm.cambiarEscuchaCargador(it) }
                         )
                     }
                 }
