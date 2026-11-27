@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -32,8 +33,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.tecsup.avisoscampus.ui.theme.BlueDeep
-import com.tecsup.avisoscampus.ui.theme.Turquoise
+import com.tecsup.avisoscampus.ui.theme.LavenderSoft
+import com.tecsup.avisoscampus.ui.theme.PurplePrimary
+import com.tecsup.avisoscampus.ui.theme.TextSecondary
+import com.tecsup.avisoscampus.ui.theme.TextTitles
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +61,7 @@ fun PantallaModoAvion(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BlueDeep,
+                    containerColor = PurplePrimary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
@@ -87,13 +90,13 @@ fun PantallaModoAvion(
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = null,
-                            tint = Turquoise,
+                            tint = PurplePrimary,
                             modifier = Modifier.padding(4.dp)
                         )
                         Text(
                             "Monitoreo de Modo Avión",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = TextTitles
                         )
                     }
 
@@ -101,7 +104,7 @@ fun PantallaModoAvion(
                     Text(
                         "Detecta cambios en la conexión de modo avión del dispositivo en tiempo real mediante un BroadcastReceiver activo.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TextSecondary
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -112,16 +115,22 @@ fun PantallaModoAvion(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Escuchar eventos", style = MaterialTheme.typography.titleSmall)
+                            Text("Escuchar eventos", style = MaterialTheme.typography.titleSmall, color = TextTitles)
                             Text(
                                 if (escuchandoAvion) "El receptor está escuchando cambios" else "Receptor detenido",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = TextSecondary
                             )
                         }
                         Switch(
                             checked = escuchandoAvion,
-                            onCheckedChange = { vm.cambiarEscucha(it) }
+                            onCheckedChange = { vm.cambiarEscucha(it) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.surface,
+                                checkedTrackColor = PurplePrimary,
+                                uncheckedThumbColor = TextSecondary,
+                                uncheckedTrackColor = LavenderSoft
+                            )
                         )
                     }
                 }

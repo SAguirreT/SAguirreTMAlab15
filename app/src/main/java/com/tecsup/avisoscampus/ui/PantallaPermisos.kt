@@ -44,8 +44,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tecsup.avisoscampus.model.PermisoUi
-import com.tecsup.avisoscampus.ui.theme.BlueDeep
+import com.tecsup.avisoscampus.ui.theme.ButtonTextWhite
+import com.tecsup.avisoscampus.ui.theme.PurplePrimary
 import com.tecsup.avisoscampus.ui.theme.SuccessGreen
+import com.tecsup.avisoscampus.ui.theme.TextSecondary
+import com.tecsup.avisoscampus.ui.theme.TextTitles
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,7 +80,7 @@ fun PantallaPermisos(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BlueDeep,
+                    containerColor = PurplePrimary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
@@ -106,13 +109,13 @@ fun PantallaPermisos(
                         Icon(
                             imageVector = Icons.Default.Notifications,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = PurplePrimary,
                             modifier = Modifier.padding(4.dp)
                         )
                         Text(
                             "Permiso de Notificaciones",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = TextTitles
                         )
                     }
 
@@ -120,7 +123,7 @@ fun PantallaPermisos(
                     Text(
                         "Para recibir alertas importantes y recordatorios académicos de AvisosCampus en tu dispositivo, es necesario conceder el permiso de notificaciones.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TextSecondary
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -136,7 +139,7 @@ fun PantallaPermisos(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Estado actual:", style = MaterialTheme.typography.bodyMedium)
+                        Text("Estado actual:", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
@@ -146,12 +149,12 @@ fun PantallaPermisos(
                             Text(
                                 badgeText,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimary
+                                color = ButtonTextWhite
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     if (permiso !is PermisoUi.Concedido) {
                         Button(
@@ -164,9 +167,9 @@ fun PantallaPermisos(
                             },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                            colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary)
                         ) {
-                            Text("Solicitar Permiso")
+                            Text("Solicitar Permiso", color = ButtonTextWhite)
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
@@ -182,7 +185,7 @@ fun PantallaPermisos(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Abrir Ajustes del Sistema")
+                        Text("Abrir Ajustes del Sistema", color = PurplePrimary)
                     }
                 }
             }

@@ -3,6 +3,7 @@ package com.tecsup.avisoscampus.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -34,8 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.tecsup.avisoscampus.ui.theme.BlueDeep
+import com.tecsup.avisoscampus.ui.theme.ButtonTextWhite
+import com.tecsup.avisoscampus.ui.theme.PurplePrimary
 import com.tecsup.avisoscampus.ui.theme.SuccessGreen
+import com.tecsup.avisoscampus.ui.theme.TextSecondary
+import com.tecsup.avisoscampus.ui.theme.TextTitles
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,7 +64,7 @@ fun PantallaAvisos(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BlueDeep,
+                    containerColor = PurplePrimary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
@@ -82,20 +86,20 @@ fun PantallaAvisos(
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    androidx.compose.foundation.layout.Row(
+                    Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Send,
+                            imageVector = Icons.Default.Notifications,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = PurplePrimary,
                             modifier = Modifier.padding(4.dp)
                         )
                         Text(
                             "Generar Aviso Académico",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = TextTitles
                         )
                     }
 
@@ -103,7 +107,7 @@ fun PantallaAvisos(
                     Text(
                         "Envía un aviso académico inmediato a la bandeja de notificaciones de tu dispositivo y regístralo automáticamente en el historial.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TextSecondary
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -115,9 +119,9 @@ fun PantallaAvisos(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary)
                     ) {
-                        Text("Mostrar aviso inmediato")
+                        Text("Mostrar aviso inmediato", color = ButtonTextWhite)
                     }
 
                     if (enviadoFeedback) {

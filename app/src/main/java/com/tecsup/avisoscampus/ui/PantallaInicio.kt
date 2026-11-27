@@ -11,10 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
@@ -41,12 +42,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.tecsup.avisoscampus.model.PermisoUi
-import com.tecsup.avisoscampus.ui.theme.BlueDeep
-import com.tecsup.avisoscampus.ui.theme.BlueLight
+import com.tecsup.avisoscampus.ui.theme.LavenderSoft
+import com.tecsup.avisoscampus.ui.theme.PurplePrimary
 import com.tecsup.avisoscampus.ui.theme.SuccessGreen
-import com.tecsup.avisoscampus.ui.theme.Turquoise
-import com.tecsup.avisoscampus.ui.theme.WarningAmber
+import com.tecsup.avisoscampus.ui.theme.TextSecondary
+import com.tecsup.avisoscampus.ui.theme.TextTitles
+import com.tecsup.avisoscampus.ui.theme.VioletSecondary
+import com.tecsup.avisoscampus.ui.theme.WarningReminder
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
+
+data class MenuItem(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,17 +76,27 @@ fun PantallaInicio(
     val escuchandoCargador by vm.escuchandoCargador.collectAsState()
     val avisos by vm.avisos.collectAsState()
 
+    val items = listOf(
+        MenuItem("Permisos", "Notificaciones", Icons.Default.Notifications, onNavigateToPermisos),
+        MenuItem("Canales", "Sistema", Icons.Default.Settings, onNavigateToCanales),
+        MenuItem("Avisos", "Inmediatos", Icons.Default.Send, onNavigateToAvisos),
+        MenuItem("Recordatorio", if (faltan != null) "${faltan}s restantes" else "10 segundos", Icons.Default.Star, onNavigateToRecordatorio),
+        MenuItem("Modo Avión", if (escuchandoAvion) "Activo" else "Inactivo", Icons.Default.Info, onNavigateToModoAvion),
+        MenuItem("Cargador", if (escuchandoCargador) "Monitoreando" else "Detenido", Icons.Default.Refresh, onNavigateToCargador),
+        MenuItem("Historial", "${avisos.size} registros", Icons.Default.Notifications, onNavigateToHistorial)
+    )
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Column {
                         Text("AvisosCampus", style = MaterialTheme.typography.titleLarge)
-                        Text("Tu campus, siempre conectado", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f))
+                        Text("Tu campus, siempre conectado", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BlueDeep,
+                    containerColor = PurplePrimary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
@@ -87,21 +107,21 @@ fun PantallaInicio(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .padding(paddingValues)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Estado del sistema superior
             val (badgeText, badgeColor) = when (permiso) {
-                is PermisoUi.SinPedir -> "Permiso sin solicitar" to MaterialTheme.colorScheme.secondary
-                is PermisoUi.Concedido -> "Notificaciones activas (Concedido)" to SuccessGreen
-                is PermisoUi.Denegado -> "Notificaciones denegadas" to MaterialTheme.colorScheme.error
+                is PermisoUi.SinPedir -> "Permiso pendiente de solicitud" to VioletSecondary
+                is PermisoUi.Concedido -> "Permiso concedido y activo" to SuccessGreen
+                is PermisoUi.Denegado -> "Permiso denegado" to MaterialTheme.colorScheme.error
             }
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = BlueLight),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                colors = CardDefaults.cardColors(containerColor = LavenderSoft),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -115,108 +135,58 @@ fun PantallaInicio(
                             .background(badgeColor)
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Estado del sistema", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(badgeText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Estado Académico", style = MaterialTheme.typography.labelMedium, color = TextTitles)
+                        Text(badgeText, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                     }
                 }
             }
 
-            Text("Menú Principal", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
+            Text("Panel de Funcionalidades", style = MaterialTheme.typography.titleMedium, color = TextTitles)
 
-            MenuCard(
-                title = "1. Permisos",
-                subtitle = "Gestiona el permiso de notificaciones del sistema",
-                icon = Icons.Default.Notifications,
-                iconTint = MaterialTheme.colorScheme.primary,
-                onClick = onNavigateToPermisos
-            )
-
-            MenuCard(
-                title = "2. Canales",
-                subtitle = "Configuración nativa de Avisos y Urgentes",
-                icon = Icons.Default.Settings,
-                iconTint = Turquoise,
-                onClick = onNavigateToCanales
-            )
-
-            MenuCard(
-                title = "3. Avisos",
-                subtitle = "Genera notificaciones inmediatas",
-                icon = Icons.Default.Send,
-                iconTint = MaterialTheme.colorScheme.primary,
-                onClick = onNavigateToAvisos
-            )
-
-            MenuCard(
-                title = "4. Recordatorio",
-                subtitle = if (faltan != null) "Cuenta regresiva activa: ${faltan}s" else "Contador circular animado de 10 segundos",
-                icon = Icons.Default.Star,
-                iconTint = WarningAmber,
-                onClick = onNavigateToRecordatorio
-            )
-
-            MenuCard(
-                title = "5. Modo avión",
-                subtitle = if (escuchandoAvion) "Receptor activo" else "Receptor inactivo",
-                icon = Icons.Default.Info,
-                iconTint = Turquoise,
-                onClick = onNavigateToModoAvion
-            )
-
-            MenuCard(
-                title = "6. Cargador",
-                subtitle = if (escuchandoCargador) "Detección de energía activa" else "Detección inactiva",
-                icon = Icons.Default.Refresh,
-                iconTint = SuccessGreen,
-                onClick = onNavigateToCargador
-            )
-
-            MenuCard(
-                title = "7. Historial",
-                subtitle = "${avisos.size} registros guardados con filtros e iconos",
-                icon = Icons.Default.List,
-                iconTint = MaterialTheme.colorScheme.primary,
-                onClick = onNavigateToHistorial
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
-fun MenuCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    iconTint: androidx.compose.ui.graphics.Color,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        onClick = onClick
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(iconTint.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
+            // Cuadrícula de 2 columnas
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(imageVector = icon, contentDescription = null, tint = iconTint)
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                items(items) { item ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(130.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        onClick = item.onClick
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(LavenderSoft),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = null,
+                                    tint = PurplePrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Column {
+                                Text(item.title, style = MaterialTheme.typography.titleSmall, color = TextTitles)
+                                Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

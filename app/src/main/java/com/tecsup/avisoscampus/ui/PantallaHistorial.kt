@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -38,14 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.tecsup.avisoscampus.model.Aviso
 import com.tecsup.avisoscampus.model.Origen
-import com.tecsup.avisoscampus.ui.theme.BlueDeep
-import com.tecsup.avisoscampus.ui.theme.BlueLight
-import com.tecsup.avisoscampus.ui.theme.BluePrimary
+import com.tecsup.avisoscampus.ui.theme.ButtonTextWhite
+import com.tecsup.avisoscampus.ui.theme.LavenderSoft
+import com.tecsup.avisoscampus.ui.theme.PurplePrimary
 import com.tecsup.avisoscampus.ui.theme.SuccessGreen
-import com.tecsup.avisoscampus.ui.theme.Turquoise
-import com.tecsup.avisoscampus.ui.theme.WarningAmber
+import com.tecsup.avisoscampus.ui.theme.TextSecondary
+import com.tecsup.avisoscampus.ui.theme.TextTitles
+import com.tecsup.avisoscampus.ui.theme.WarningReminder
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,7 +71,7 @@ fun PantallaHistorial(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Historial de Registros") },
+                title = { Text("Historial en Línea Temporal") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -79,7 +82,7 @@ fun PantallaHistorial(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BlueDeep,
+                    containerColor = PurplePrimary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
@@ -109,11 +112,11 @@ fun PantallaHistorial(
                     Icon(
                         imageVector = Icons.Default.Info,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = PurplePrimary
                     )
                     Column {
-                        Text("${avisos.size} avisos registrados", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                        Text("Historial persistente DataStore", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${avisos.size} registros en total", style = MaterialTheme.typography.titleMedium, color = TextTitles)
+                        Text("Persistencia local con DataStore", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                     }
                 }
             }
@@ -129,8 +132,8 @@ fun PantallaHistorial(
                         onClick = { filtroSeleccionado = filtro },
                         label = { Text(filtro, style = MaterialTheme.typography.labelSmall) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = BluePrimary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            selectedContainerColor = PurplePrimary,
+                            selectedLabelColor = ButtonTextWhite
                         )
                     )
                 }
@@ -148,63 +151,92 @@ fun PantallaHistorial(
                     Text(
                         "No hay registros para este filtro",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.outline
+                        color = TextSecondary
                     )
                 }
             } else {
+                // Diseño de línea temporal (Timeline)
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     avisosFiltrados.forEach { aviso ->
                         val badgeColor = when (aviso.origen) {
-                            Origen.BOTON -> BluePrimary
-                            Origen.RECORDATORIO -> WarningAmber
-                            Origen.MODO_AVION -> Turquoise
+                            Origen.BOTON -> PurplePrimary
+                            Origen.RECORDATORIO -> WarningReminder
+                            Origen.MODO_AVION -> SuccessGreen
                             Origen.CARGADOR -> SuccessGreen
                         }
 
-                        Card(
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = BlueLight.copy(alpha = 0.6f)),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.Top
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(6.dp))
-                                            .background(badgeColor)
-                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                            // Timeline dot & line
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.padding(top = 4.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(14.dp)
+                                        .clip(CircleShape)
+                                        .background(badgeColor)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .width(2.dp)
+                                        .height(70.dp)
+                                        .background(LavenderSoft)
+                                )
+                            }
+
+                            // Timeline card
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(14.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(badgeColor.copy(alpha = 0.15f))
+                                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(
+                                                aviso.origen.texto,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = badgeColor
+                                            )
+                                        }
                                         Text(
-                                            aviso.origen.texto,
+                                            aviso.hora,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onPrimary
+                                            color = TextSecondary
                                         )
                                     }
                                     Text(
-                                        aviso.hora,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.secondary
+                                        aviso.titulo,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        modifier = Modifier.padding(top = 8.dp),
+                                        color = TextTitles
+                                    )
+                                    Text(
+                                        aviso.texto,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = TextSecondary,
+                                        modifier = Modifier.padding(top = 2.dp)
                                     )
                                 }
-                                Text(
-                                    aviso.titulo,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    modifier = Modifier.padding(top = 8.dp),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    aviso.texto,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 2.dp)
-                                )
                             }
                         }
                     }

@@ -6,18 +6,20 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val LightColorScheme = lightColorScheme(
-    primary = BluePrimary,
-    onPrimary = SurfaceColor,
-    primaryContainer = BlueLight,
-    onPrimaryContainer = TextPrimary,
-    secondary = BlueSecondary,
-    onSecondary = SurfaceColor,
+    primary = PurplePrimary,
+    onPrimary = ButtonTextWhite,
+    primaryContainer = LavenderSoft,
+    onPrimaryContainer = TextTitles,
+    secondary = VioletSecondary,
+    onSecondary = ButtonTextWhite,
     background = BackgroundColor,
-    onBackground = TextPrimary,
+    onBackground = TextTitles,
     surface = SurfaceColor,
-    onSurface = TextPrimary,
+    onSurface = TextTitles,
+    surfaceVariant = LavenderSoft,
+    onSurfaceVariant = TextSecondary,
     error = ErrorCoral,
-    onError = SurfaceColor,
+    onError = ButtonTextWhite,
     outline = BorderColor
 )
 

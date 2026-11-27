@@ -37,8 +37,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.tecsup.avisoscampus.ui.theme.BlueDeep
-import com.tecsup.avisoscampus.ui.theme.WarningAmber
+import com.tecsup.avisoscampus.ui.theme.ButtonTextWhite
+import com.tecsup.avisoscampus.ui.theme.PurplePrimary
+import com.tecsup.avisoscampus.ui.theme.TextSecondary
+import com.tecsup.avisoscampus.ui.theme.TextTitles
+import com.tecsup.avisoscampus.ui.theme.WarningReminder
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,7 +66,7 @@ fun PantallaRecordatorio(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BlueDeep,
+                    containerColor = PurplePrimary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
@@ -92,13 +95,13 @@ fun PantallaRecordatorio(
                         Icon(
                             imageVector = Icons.Default.Star,
                             contentDescription = null,
-                            tint = WarningAmber,
+                            tint = WarningReminder,
                             modifier = Modifier.padding(4.dp)
                         )
                         Text(
                             "Recordatorio de 10 Segundos",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = TextTitles
                         )
                     }
 
@@ -106,7 +109,7 @@ fun PantallaRecordatorio(
                     Text(
                         "Inicia una cuenta regresiva animada de 10 segundos. Al finalizar, se emitirá un aviso urgente de alta prioridad.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TextSecondary
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -120,9 +123,10 @@ fun PantallaRecordatorio(
                             onClick = { vm.recordarEn(10) },
                             enabled = faltan == null,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary)
                         ) {
-                            Text("Recordar en 10 s")
+                            Text("Recordar en 10 s", color = ButtonTextWhite)
                         }
                         OutlinedButton(
                             onClick = { vm.cancelarRecordatorio() },
@@ -130,7 +134,7 @@ fun PantallaRecordatorio(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Cancelar")
+                            Text("Cancelar", color = PurplePrimary)
                         }
                     }
 
@@ -145,19 +149,19 @@ fun PantallaRecordatorio(
                                 CircularProgressIndicator(
                                     progress = { (faltan ?: 0) / 10f },
                                     modifier = Modifier.size(80.dp),
-                                    color = WarningAmber,
+                                    color = WarningReminder,
                                     strokeWidth = 6.dp
                                 )
                                 Text(
                                     "$faltan s",
                                     style = MaterialTheme.typography.titleLarge,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = TextTitles
                                 )
                             }
                             Text(
                                 "Cuenta regresiva en curso...",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = TextSecondary
                             )
                         }
                     }
