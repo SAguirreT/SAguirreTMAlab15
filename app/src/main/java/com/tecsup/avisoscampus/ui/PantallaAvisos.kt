@@ -45,6 +45,9 @@ fun PantallaAvisos(vm: AvisosViewModel) {
         if (Notificador.tienePermiso(contexto)) {
             vm.permisoRespondido(true)
         }
+        vm.eventos.collect { aviso ->
+            Notificador.mostrar(contexto, aviso)
+        }
     }
 
     Scaffold(
@@ -88,9 +91,20 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                     }
                 }
             }
+
+            // Tarjeta 2: Avisos
             Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                Text("Avisos", modifier = Modifier.padding(16.dp))
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Avisos", style = MaterialTheme.typography.titleMedium)
+                    Button(
+                        onClick = { vm.avisarAhora() },
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Text("Mostrar aviso")
+                    }
+                }
             }
+
             Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 Text("Recordatorio", modifier = Modifier.padding(16.dp))
             }
