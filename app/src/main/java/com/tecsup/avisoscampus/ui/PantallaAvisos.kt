@@ -7,7 +7,9 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,11 +17,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,6 +41,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -42,6 +49,8 @@ import com.tecsup.avisoscampus.model.PermisoUi
 import com.tecsup.avisoscampus.notificacion.Notificador
 import com.tecsup.avisoscampus.receiver.CargadorReceiver
 import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
+import com.tecsup.avisoscampus.ui.theme.SuccessGreen
+import com.tecsup.avisoscampus.ui.theme.WarningAmber
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,7 +127,12 @@ fun PantallaAvisos(vm: AvisosViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("AvisosCampus", color = MaterialTheme.colorScheme.onPrimary) },
+                title = {
+                    Column {
+                        Text("AvisosCampus", style = MaterialTheme.typography.titleLarge)
+                        Text("Tu campus, siempre conectado", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f))
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -129,19 +143,21 @@ fun PantallaAvisos(vm: AvisosViewModel) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
                 .padding(paddingValues)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Mensaje de error / aviso sin permiso
             if (mensaje != null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(mensaje!!, color = MaterialTheme.colorScheme.onErrorContainer)
+                        Text(mensaje!!, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                         Button(
                             onClick = {
                                 val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
@@ -149,7 +165,8 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                                 }
                                 contexto.startActivity(intent)
                             },
-                            modifier = Modifier.padding(top = 8.dp)
+                            modifier = Modifier.padding(top = 8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                         ) {
                             Text("Abrir ajustes")
                         }
@@ -157,24 +174,50 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                 }
             }
 
-            // Tarjeta 1: Permiso
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+            // Tarjeta 1: Permiso de notificaciones
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
                     Text("Permiso de notificaciones", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    val textoEstado = when (permiso) {
-                        is PermisoUi.SinPedir -> "Estado: Sin pedir"
-                        is PermisoUi.Concedido -> "Estado: Permitido"
-                        is PermisoUi.Denegado -> "Estado: Denegado"
+                    
+                    val (badgeText, badgeColor) = when (permiso) {
+                        is PermisoUi.SinPedir -> "Sin pedir" to MaterialTheme.colorScheme.secondary
+                        is PermisoUi.Concedido -> "Permitido" to SuccessGreen
+                        is PermisoUi.Denegado -> "Denegado" to MaterialTheme.colorScheme.error
                     }
-                    Text(textoEstado, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
+
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("Estado:", style = MaterialTheme.typography.bodyMedium)
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(badgeColor)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Text(badgeText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
+                        }
+                    }
+
                     if (permiso !is PermisoUi.Concedido) {
-                        Button(onClick = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                lanzador.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                vm.permisoRespondido(true)
-                            }
-                        }) {
+                        Button(
+                            onClick = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    lanzador.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    vm.permisoRespondido(true)
+                                }
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        ) {
                             Text("Permitir notificaciones")
                         }
                     }
@@ -182,12 +225,20 @@ fun PantallaAvisos(vm: AvisosViewModel) {
             }
 
             // Tarjeta 2: Avisos
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
                     Text("Avisos", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Genera una notificación inmediata con prueba académica.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(
                         onClick = { vm.avisarAhora() },
-                        modifier = Modifier.padding(top = 8.dp)
+                        modifier = Modifier.padding(top = 12.dp),
+                        shape = RoundedCornerShape(10.dp)
                     ) {
                         Text("Mostrar aviso")
                     }
@@ -195,53 +246,69 @@ fun PantallaAvisos(vm: AvisosViewModel) {
             }
 
             // Tarjeta 3: Recordatorio
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
                     Text("Recordatorio", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Programa un aviso automático con cuenta regresiva de 10 segundos.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Button(
                             onClick = { vm.recordarEn(10) },
-                            enabled = faltan == null
+                            enabled = faltan == null,
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             Text("Recordar en 10 s")
                         }
                         OutlinedButton(
                             onClick = { vm.cancelarRecordatorio() },
-                            enabled = faltan != null
+                            enabled = faltan != null,
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             Text("Cancelar")
                         }
                     }
+
                     if (faltan != null) {
-                        Text(
-                            "Faltan $faltan s",
-                            modifier = Modifier.padding(top = 8.dp),
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Row(
+                            modifier = Modifier.padding(top = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                progress = { (faltan ?: 0) / 10f },
+                                modifier = Modifier.size(32.dp),
+                                color = WarningAmber,
+                                strokeWidth = 3.dp
+                            )
+                            Text(
+                                "Faltan $faltan s para el recordatorio",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             }
 
-            // Tarjeta 4: Receptores de anuncios
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+            // Tarjeta 4: Receptor de anuncios
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
                     Text("Receptor de anuncios", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Escuchar el modo avión")
-                        Switch(
-                            checked = escuchandoAvion,
-                            onCheckedChange = { vm.cambiarEscucha(it) }
-                        )
-                    }
-
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
@@ -249,7 +316,21 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Escuchar conexión del cargador")
+                        Text("Escuchar el modo avión", style = MaterialTheme.typography.bodyMedium)
+                        Switch(
+                            checked = escuchandoAvion,
+                            onCheckedChange = { vm.cambiarEscucha(it) }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Escuchar conexión del cargador", style = MaterialTheme.typography.bodyMedium)
                         Switch(
                             checked = escuchandoCargador,
                             onCheckedChange = { vm.cambiarEscuchaCargador(it) }
