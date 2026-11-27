@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.tecsup.avisoscampus.app-debug-51:/drawable_ic_notificacion.xml.flat",
+        "source": "com.tecsup.avisoscampus.app-main-53:/drawable/ic_notificacion.xml"
+    },
+    {
+        "merged": "com.tecsup.avisoscampus.app-debug-51:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.tecsup.avisoscampus.app-main-53:/drawable/ic_launcher_foreground.xml"
+    }
+]
