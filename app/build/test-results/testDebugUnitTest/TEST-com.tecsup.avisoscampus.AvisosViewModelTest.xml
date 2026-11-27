@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.tecsup.avisoscampus.AvisosViewModelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-27T19:10:02" hostname="MacBook-Pro-de-Tecsup-46.local" time="0.012">
-  <properties/>
-  <testcase name="testRegistrarAvisoEnRepository" classname="com.tecsup.avisoscampus.AvisosViewModelTest" time="0.012"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
