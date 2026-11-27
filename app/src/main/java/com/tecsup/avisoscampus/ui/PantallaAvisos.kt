@@ -4,16 +4,20 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -34,6 +38,7 @@ import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 fun PantallaAvisos(vm: AvisosViewModel) {
     val contexto = LocalContext.current
     val permiso by vm.permiso.collectAsState()
+    val faltan by vm.faltan.collectAsState()
 
     val lanzador = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -105,9 +110,37 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                 }
             }
 
+            // Tarjeta 3: Recordatorio
             Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                Text("Recordatorio", modifier = Modifier.padding(16.dp))
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Recordatorio", style = MaterialTheme.typography.titleMedium)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { vm.recordarEn(10) },
+                            enabled = faltan == null
+                        ) {
+                            Text("Recordar en 10 s")
+                        }
+                        OutlinedButton(
+                            onClick = { vm.cancelarRecordatorio() },
+                            enabled = faltan != null
+                        ) {
+                            Text("Cancelar")
+                        }
+                    }
+                    if (faltan != null) {
+                        Text(
+                            "Faltan $faltan s",
+                            modifier = Modifier.padding(top = 8.dp),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
+
             Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 Text("Receptor de anuncios", modifier = Modifier.padding(16.dp))
             }
