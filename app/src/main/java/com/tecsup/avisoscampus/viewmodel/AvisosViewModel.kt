@@ -32,6 +32,9 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     private val _faltan = MutableStateFlow<Int?>(null)
     val faltan: StateFlow<Int?> = _faltan.asStateFlow()
 
+    private val _escuchandoAvion = MutableStateFlow(false)
+    val escuchandoAvion: StateFlow<Boolean> = _escuchandoAvion.asStateFlow()
+
     fun permisoRespondido(concedido: Boolean) {
         _permiso.value = if (concedido) PermisoUi.Concedido else PermisoUi.Denegado
         if (concedido) {
@@ -64,5 +67,17 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
 
     fun cancelarRecordatorio() {
         trabajo?.cancel()
+    }
+
+    fun cambiarEscucha(valor: Boolean) {
+        _escuchandoAvion.value = valor
+    }
+
+    fun alCambiarModoAvion(activo: Boolean) {
+        viewModelScope.launch {
+            val estadoTexto = if (activo) "Activado" else "Desactivado"
+            val aviso = repo.registrar("Modo avión", estadoTexto, Origen.MODO_AVION)
+            _eventos.emit(aviso)
+        }
     }
 }
