@@ -46,6 +46,7 @@ fun PantallaAvisos(vm: AvisosViewModel) {
     val permiso by vm.permiso.collectAsState()
     val faltan by vm.faltan.collectAsState()
     val escuchando by vm.escuchandoAvion.collectAsState()
+    val avisos by vm.avisos.collectAsState()
 
     val lanzador = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -185,9 +186,8 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                 }
             }
 
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                Text("Historial", modifier = Modifier.padding(16.dp))
-            }
+            // Tarjeta 5: Historial
+            HistorialAvisos(avisos = avisos)
         }
     }
 }
